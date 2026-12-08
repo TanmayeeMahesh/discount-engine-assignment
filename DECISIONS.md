@@ -42,3 +42,11 @@ The engine ignores case, punctuation and spacing ("NATURA-CASA" matches "Natura 
 - Values are parsed strictly: `parseFloat("12abc")` would return 12, so the parser rejects anything that isn't cleanly a number.
 - Invalid rows are skipped and reported with their row number; valid rows still load (the original CSV behaviour, kept for all inputs).
 - Duplicate IDs and missing columns are reported.
+
+## App state and recalculation
+
+- **No Calculate button.** Prices are derived from the active rules and cart on every render, never stored. Any change, whether a new file or a removed rule, re-prices the cart at once, so the screen can't show stale results. The brief requires automatic re-runs after a new rule and after a PDF upload; doing it for every input keeps behaviour the same everywhere.
+- **State lives in a pure reducer** (`src/state/appState.js`), so each state change is unit-tested without React.
+- **A file with zero valid rows never replaces what's loaded.** The previous rules or cart stay active, and the errors are shown. A partial file loads its valid rows and says how many were skipped.
+- **"Updated 7:42:05 pm · Cart loaded from cart.csv"** sits above the order summary, so a reviewer can see that a change re-priced the cart and why. A failed upload doesn't change it, because prices didn't change.
+- **Removing a rule (✕).** Every active rule has a ✕ that removes it for the session and re-prices the cart. It is the undo for a text rule confirmed by mistake. Decided by Tanmayee (build plan Q1).

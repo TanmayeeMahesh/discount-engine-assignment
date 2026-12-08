@@ -36,7 +36,7 @@ Opptra's marketplace shows customers the final price at checkout. Brands and pla
 | Step | Status |
 |---|---|
 | 1. Engine: cart offers, integer paise, cap, stacking order, labels, strict CSV parsing (62 tests) | ✅ done |
-| 2. UI and state: automatic recalculation, timestamp, checkout-style summary | ⬜ next |
+| 2. UI and state: automatic recalculation, timestamp, checkout-style summary, ✕ to remove a rule (Q1: yes) | ✅ done, awaiting Tanmayee's check |
 | 3. Text rules: `/api/parse-rule` + confirmation card | ⬜ |
 | 4. PDF cart upload | ⬜ |
 | 5. JSON cart upload + cart adapter registry (the "third input mode") | ⬜ |
