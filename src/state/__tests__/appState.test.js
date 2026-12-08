@@ -61,6 +61,36 @@ describe('appReducer', () => {
     expect(s.lastChange).toEqual({ at: T2, reason: 'Rule RULE-01 removed' })
   })
 
+  it('adds a confirmed text rule and records it', () => {
+    let s = loadRules(initialState, [RULE_A])
+    s = appReducer(s, { type: 'ruleAdded', rule: RULE_B, at: T2 })
+    expect(s.rules).toEqual([RULE_A, RULE_B])
+    expect(s.textRuleIds).toEqual(['RULE-02'])
+    expect(s.lastChange).toEqual({ at: T2, reason: 'New rule RULE-02 added' })
+  })
+
+  it('a rules file replaces text rules and says so', () => {
+    let s = loadRules(initialState, [RULE_A])
+    s = appReducer(s, { type: 'ruleAdded', rule: RULE_B, at: T1 })
+    s = loadRules(s, [RULE_A], [], 'rules.csv', T2)
+    expect(s.rules).toEqual([RULE_A])
+    expect(s.textRuleIds).toEqual([])
+    expect(s.lastChange.reason).toBe('Rules loaded from rules.csv · replaced 1 rule added by text')
+  })
+
+  it('a failed rules file keeps the text rules', () => {
+    let s = appReducer(initialState, { type: 'ruleAdded', rule: RULE_B, at: T1 })
+    s = loadRules(s, [], ['Missing column: scope'], 'bad.csv', T2)
+    expect(s.rules).toEqual([RULE_B])
+    expect(s.textRuleIds).toEqual(['RULE-02'])
+  })
+
+  it('removing a text rule forgets it was added by text', () => {
+    let s = appReducer(initialState, { type: 'ruleAdded', rule: RULE_B, at: T1 })
+    s = appReducer(s, { type: 'ruleRemoved', ruleId: 'RULE-02', at: T2 })
+    expect(s.textRuleIds).toEqual([])
+  })
+
   it('removing an unknown rule changes nothing', () => {
     const s = loadRules(initialState, [RULE_A])
     expect(appReducer(s, { type: 'ruleRemoved', ruleId: 'RULE-99', at: T2 })).toBe(s)

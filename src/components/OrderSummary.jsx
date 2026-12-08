@@ -20,6 +20,7 @@ const S = {
   meta: { fontSize: 11, color: MUTED, marginTop: 2 },
   offer: { fontSize: 12, color: NAVY, marginTop: 6 },
   noOffer: { fontSize: 12, color: MUTED, fontStyle: 'italic', marginTop: 6 },
+  beaten: { fontSize: 11, color: MUTED, marginTop: 2 },
   prices: { textAlign: 'right', whiteSpace: 'nowrap' },
   base: { fontSize: 12, color: MUTED, textDecoration: 'line-through' },
   final: { fontSize: 15, fontWeight: 700, color: NAVY },
@@ -30,6 +31,11 @@ const S = {
   nudge: { marginTop: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: 4, background: '#fff4ec', color: '#a33d00', fontSize: 12 },
 }
 
+/** Offers that matched but lost to a bigger saving, so the customer isn't left wondering why. */
+function beatenOffers(item) {
+  return item.skippedOffers.filter((o) => o.reason === 'a better offer was applied')
+}
+
 function ItemRow({ item }) {
   const discounted = item.totalDiscount > 0
   return (
@@ -38,6 +44,9 @@ function ItemRow({ item }) {
         <div style={S.product}>{item.product}</div>
         <div style={S.meta}>{item.brand} · {item.platform}</div>
         <div style={discounted ? S.offer : S.noOffer}>{item.reasoning}</div>
+        {beatenOffers(item).map((o) => (
+          <div key={o.ruleId} style={S.beaten}>Better than {o.label}, which saves less</div>
+        ))}
       </div>
       <div style={S.prices}>
         {discounted && <div style={S.base}>{rs(item.basePrice)}</div>}

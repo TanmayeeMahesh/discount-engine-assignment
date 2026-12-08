@@ -7,6 +7,7 @@
  *
  * State {
  *   rules:       DiscountRule[]   — the active rules
+ *   textRuleIds: string[]         — active rules that were added by typing them in English
  *   rulesSource: string           — file the active rules came from
  *   rulesUpload: Upload | null    — outcome of the latest rules upload
  *   cart:        CartItem[]
@@ -22,6 +23,7 @@
 
 export const initialState = {
   rules: [],
+  textRuleIds: [],
   rulesSource: '',
   rulesUpload: null,
   cart: [],
@@ -48,17 +50,34 @@ function applyUpload(state, { data, errors, fileName, at }, key, describe) {
   }
 }
 
+/** A rules file replaces every active rule, including ones typed in English; say so when it happens. */
+function loadRules(state, action) {
+  const next = applyUpload(state, action, 'rules', 'Rules')
+  if (next.rules === state.rules) return next
+  const replaced = state.textRuleIds.length
+  const note = replaced > 0 ? ` · replaced ${replaced} rule${replaced === 1 ? '' : 's'} added by text` : ''
+  return { ...next, textRuleIds: [], lastChange: { ...next.lastChange, reason: next.lastChange.reason + note } }
+}
+
 export function appReducer(state, action) {
   switch (action.type) {
     case 'rulesLoaded':
-      return applyUpload(state, action, 'rules', 'Rules')
+      return loadRules(state, action)
     case 'cartLoaded':
       return applyUpload(state, action, 'cart', 'Cart')
+    case 'ruleAdded':
+      return {
+        ...state,
+        rules: [...state.rules, action.rule],
+        textRuleIds: [...state.textRuleIds, action.rule.ruleId],
+        lastChange: { at: action.at, reason: `New rule ${action.rule.ruleId} added` },
+      }
     case 'ruleRemoved': {
       if (!state.rules.some((r) => r.ruleId === action.ruleId)) return state
       return {
         ...state,
         rules: state.rules.filter((r) => r.ruleId !== action.ruleId),
+        textRuleIds: state.textRuleIds.filter((id) => id !== action.ruleId),
         lastChange: { at: action.at, reason: `Rule ${action.ruleId} removed` },
       }
     }

@@ -27,7 +27,7 @@ api/               Vercel serverless functions; only the LLM call lives here (it
 - Inputs adapt to the engine, never the other way round. A new input mode = one adapter + one registry entry. If supporting an input format seems to need a change in `discountEngine.js`, stop and ask me.
 - The engine never knows where an input came from (CSV, PDF, JSON or LLM).
 - Customer-facing labels come from the engine result. The UI never builds its own pricing explanation.
-- The OpenAI key exists only server-side (`process.env.OPENAI_API_KEY`). Never `VITE_`-prefix a secret, and never print or log it.
+- The LLM key exists only server-side (`process.env.LLM_API_KEY`; provider set by `LLM_BASE_URL`, default Groq). Never `VITE_`-prefix a secret, and never print or log it.
 
 ## Pricing policies in force (details and reasons in DECISIONS.md)
 

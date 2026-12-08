@@ -12,6 +12,7 @@ import CsvUploader from './components/CsvUploader.jsx'
 import DataTable from './components/DataTable.jsx'
 import ErrorBanner from './components/ErrorBanner.jsx'
 import OrderSummary from './components/OrderSummary.jsx'
+import RuleComposer from './components/RuleComposer.jsx'
 import { parseRulesCSV, parseCartCSV } from './engine/csvParser.js'
 import { priceCart } from './engine/discountEngine.js'
 import { formatRupees, toPaise } from './engine/money.js'
@@ -118,6 +119,10 @@ export default function App() {
     dispatch({ type: 'ruleRemoved', ruleId, at: new Date() })
   }
 
+  function handleAddRule(rule) {
+    dispatch({ type: 'ruleAdded', rule, at: new Date() })
+  }
+
   return (
     <div style={S.page}>
       <div style={S.header}>
@@ -162,6 +167,11 @@ export default function App() {
               </div>
             )}
           </div>
+        </div>
+
+        <div style={S.section}>
+          <div style={S.sectionTitle}>Add a Rule in Plain English</div>
+          <RuleComposer rules={rules} cart={cart} onAdd={handleAddRule} />
         </div>
 
         <div style={S.section}>

@@ -50,3 +50,26 @@ The engine ignores case, punctuation and spacing ("NATURA-CASA" matches "Natura 
 - **A file with zero valid rows never replaces what's loaded.** The previous rules or cart stay active, and the errors are shown. A partial file loads its valid rows and says how many were skipped.
 - **"Updated 7:42:05 pm · Cart loaded from cart.csv"** sits above the order summary, so a reviewer can see that a change re-priced the cart and why. A failed upload doesn't change it, because prices didn't change.
 - **Removing a rule (✕).** Every active rule has a ✕ that removes it for the session and re-prices the cart. It is the undo for a text rule confirmed by mistake. Decided by Tanmayee (build plan Q1).
+- **"Better than …" line.** When one offer beats another on an item, the order summary says so in grey, e.g. "Better than Natura Casa offer: Rs.150 off, which saves less". The engine already recorded the losing offer; this only displays it, so the customer isn't surprised that a brand offer they've seen wasn't used. Decided by Tanmayee (Q6).
+
+## Text rules (natural language)
+
+- **The LLM reads; code decides.** `/api/parse-rule` only extracts fields from the sentence, using a strict JSON schema (structured outputs). Whether those fields make a rule is decided in the browser by `src/adapters/nlRule.js`, then by the same `validateRule()` the CSV path uses, then by the user on the confirmation card. The engine can't tell a rule came from text.
+- **Gates, in order:**
+  1. Every number the model returned must appear in the user's text, so it can't invent a value or threshold.
+  2. A brand or platform must be a known name from the cart or rules, or appear in the text. A brand the user typed that isn't in this cart is allowed and shows "Matches 0 items".
+  3. Missing fields (Tanmayee, Q2): stackable not stated defaults to No with a visible note and a Yes/No choice, matching the brief's "Rs.100 flat … → stackable: No". Exactly one other missing field is asked for on the card. Two or more make the text unresolvable, with a message naming what's missing and an example. The text stays in the box for editing.
+  4. `validateRule()`, also for values typed on the card.
+  5. A rule identical to an active one is blocked ("Already active as RULE-02").
+- **Nothing changes until Confirm.** A pending rule lives only in the card. Confirm gives it the next free ID (RULE-05) and the cart re-prices.
+- **Failures never crash or add a rule.** A refusal, a cut-off answer (`finish_reason: "length"`, never parsed), unreadable JSON, a timeout, a provider error or a network failure each show a plain message. The provider's error message is never sent to the browser; it goes to the server log, which only the owner sees. "No credit" and "too many requests" get separate messages because they need different fixes.
+- **"more than Rs.5,000" means a threshold of 5,000**, checked as ≥, following the brief's own example.
+- **A brand or platform offer with a cart threshold is rejected**, because the engine has no such rule type. Silently dropping the threshold would change what the user asked for.
+- **"amazon" maps to Amazon India** when that is the only Amazon. Choosing between Amazon India and Amazon UAE is deferred (Tanmayee, Q3).
+- **A rules CSV replaces all active rules, including text rules**, and the "Updated" line says how many text rules it replaced.
+- **Provider: Groq's free tier** (Tanmayee's decision). OpenAI was the original plan, but a new OpenAI account has no free API credit, and the project must run at no cost, including for reviewers testing the live site. Groq needs no card and accepts the same OpenAI-format request, so the change was confined to the server function's configuration.
+- **Provider-neutral by configuration.** The server reads `LLM_API_KEY`, `LLM_BASE_URL` (default Groq) and `LLM_MODEL`. Any OpenAI-compatible provider (OpenAI, Groq, Gemini's compatibility endpoint) can be swapped in through environment variables, with no code change.
+- **Model: `openai/gpt-oss-20b`**, which Groq lists as supporting strict JSON schema. The strict schema is a convenience, not the safety net: every answer still passes the grounding, name, missing-field and `validateRule()` checks and the user's confirmation, so a model with weaker schema support still can't put a bad rule into the engine.
+- **Output cap of 2,000 tokens.** The answer is about 100, but this is a reasoning model, its hidden thinking counts against the cap, and too tight a cap returns no answer at all. The planned token-measurement script was dropped: the cap is generous and the free tier has no cost.
+- **Abuse guards on the public endpoint:** a fixed prompt, the user text sent as JSON data rather than instructions, 3–300 characters, at most 50 known names, a 15-second timeout, the output cap and the free tier's own daily limits. No login.
+- **Local development** runs the same function inside Vite's dev server (`vite.config.js`), reading the key from `.env`, so `npm run dev` needs no extra tool.
