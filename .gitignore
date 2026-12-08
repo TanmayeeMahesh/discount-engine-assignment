@@ -31,3 +31,7 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Claude Code personal settings (per-machine, may hold local approvals)
+.claude/settings.local.json
+CLAUDE.local.md

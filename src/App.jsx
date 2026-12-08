@@ -10,19 +10,27 @@ import CsvUploader from './components/CsvUploader.jsx'
 import DataTable from './components/DataTable.jsx'
 import ErrorBanner from './components/ErrorBanner.jsx'
 import { parseRulesCSV, parseCartCSV } from './engine/csvParser.js'
-import { processCart, cartTotal } from './engine/discountEngine.js'
+import { priceCart } from './engine/discountEngine.js'
+import { formatRupees, toPaise } from './engine/money.js'
+
+const rs = (rupees) => formatRupees(toPaise(rupees))
 
 // ── Column definitions ───────────────────────────────────────────
 
 const RULES_COLUMNS = [
   { key: 'ruleId',    label: 'Rule ID' },
   { key: 'scope',     label: 'Scope',      render: (v) => v.charAt(0).toUpperCase() + v.slice(1) },
-  { key: 'appliesTo', label: 'Applies To' },
+  { key: 'appliesTo', label: 'Applies To', render: (v, row) => (row.scope === 'cart' ? 'Entire cart' : v) },
   { key: 'type',      label: 'Type',       render: (v) => v.charAt(0).toUpperCase() + v.slice(1) },
   {
     key: 'value',
     label: 'Value',
-    render: (v, row) => row.type === 'percentage' ? `${v}% off` : `Rs.${v} off`,
+    render: (v, row) => row.type === 'percentage' ? `${v}% off` : `${rs(v)} off`,
+  },
+  {
+    key: 'minCartValue',
+    label: 'Condition',
+    render: (v, row) => (row.scope === 'cart' ? `Cart total ≥ ${rs(v)}` : '—'),
   },
   { key: 'stackable', label: 'Stackable',  render: (v) => (v ? 'Yes' : 'No') },
 ]
@@ -32,17 +40,17 @@ const CART_COLUMNS = [
   { key: 'product',   label: 'Product' },
   { key: 'brand',     label: 'Brand' },
   { key: 'platform',  label: 'Platform' },
-  { key: 'basePrice', label: 'Base Price', render: (v) => `Rs.${v.toLocaleString('en-IN')}` },
+  { key: 'basePrice', label: 'Base Price', render: (v) => rs(v) },
 ]
 
 const RESULTS_COLUMNS = [
   { key: 'itemId',    label: 'Item' },
   { key: 'product',   label: 'Product' },
-  { key: 'basePrice', label: 'Base Price',  render: (v) => `Rs.${v.toLocaleString('en-IN')}` },
+  { key: 'basePrice', label: 'Base Price',  render: (v) => rs(v) },
   { key: 'finalPrice',label: 'Final Price',
     render: (v, row) => (
       <span style={{ fontWeight: 700, color: row.totalDiscount > 0 ? '#1e5c2c' : '#131A48' }}>
-        Rs.{v.toLocaleString('en-IN')}
+        {rs(v)}
       </span>
     ),
   },
@@ -51,7 +59,7 @@ const RESULTS_COLUMNS = [
     label: 'You Save',
     render: (v) =>
       v > 0 ? (
-        <span style={{ color: '#1e5c2c', fontWeight: 600 }}>Rs.{v.toLocaleString('en-IN')}</span>
+        <span style={{ color: '#1e5c2c', fontWeight: 600 }}>{rs(v)}</span>
       ) : (
         <span style={{ color: '#888' }}>—</span>
       ),
@@ -96,6 +104,22 @@ const S = {
   },
   totalLabel: { fontWeight: 700, fontSize: 14, color: '#131A48' },
   totalValue: { fontWeight: 700, fontSize: 16, color: '#131A48' },
+  subLabel:   { fontSize: 13, color: '#131A48' },
+  subValue:   { fontSize: 14, fontWeight: 600, color: '#131A48' },
+  offerRow: {
+    display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
+    gap: '1rem', padding: '0.5rem 0',
+  },
+  offerLabel: { fontSize: 13, color: '#1e5c2c', fontWeight: 600 },
+  offerValue: { fontSize: 14, color: '#1e5c2c', fontWeight: 700 },
+  finalRow: {
+    display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
+    gap: '1rem', paddingTop: '0.6rem', borderTop: '1px solid #CECECE',
+  },
+  nudge: {
+    marginTop: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: 4,
+    background: '#fff4ec', color: '#a33d00', fontSize: 12, textAlign: 'right',
+  },
   tag: (color, bg) => ({
     display: 'inline-block', fontSize: 10, fontWeight: 700, padding: '1px 6px',
     borderRadius: 20, background: bg, color, textTransform: 'uppercase', letterSpacing: '0.04em',
@@ -134,8 +158,7 @@ export default function App() {
   }
 
   function handleCalculate() {
-    const res = processCart(cartItems, rules)
-    setResults(res)
+    setResults(priceCart(cartItems, rules))
   }
 
   const canCalculate = rules.length > 0 && cartItems.length > 0
@@ -217,11 +240,35 @@ export default function App() {
         {results && (
           <div style={S.section}>
             <div style={S.sectionTitle}>Cart Summary</div>
-            <DataTable columns={RESULTS_COLUMNS} rows={results} />
-            <div style={S.totalRow}>
-              <span style={S.totalLabel}>Cart Total</span>
-              <span style={S.totalValue}>Rs.{cartTotal(results).toLocaleString('en-IN')}</span>
-            </div>
+            <DataTable columns={RESULTS_COLUMNS} rows={results.items} />
+            {results.cart.cartOffers.length > 0 ? (
+              <>
+                <div style={S.totalRow}>
+                  <span style={S.subLabel}>Cart total before offer</span>
+                  <span style={S.subValue}>{rs(results.cart.subtotal)}</span>
+                </div>
+                <div style={S.offerRow}>
+                  <span style={S.offerLabel}>
+                    {results.cart.cartOffers.map((o) => o.label).join(' + ')} — {rs(results.cart.cartDiscount)} saved
+                  </span>
+                  <span style={S.offerValue}>−{rs(results.cart.cartDiscount)}</span>
+                </div>
+                <div style={S.finalRow}>
+                  <span style={S.totalLabel}>Final Cart Total</span>
+                  <span style={S.totalValue}>{rs(results.cart.finalTotal)}</span>
+                </div>
+              </>
+            ) : (
+              <div style={S.totalRow}>
+                <span style={S.totalLabel}>Cart Total</span>
+                <span style={S.totalValue}>{rs(results.cart.finalTotal)}</span>
+              </div>
+            )}
+            {results.cart.nextCartOffer && (
+              <div style={S.nudge}>
+                You're {rs(results.cart.nextCartOffer.shortBy)} away from {results.cart.nextCartOffer.label} your cart.
+              </div>
+            )}
           </div>
         )}
 
