@@ -41,7 +41,7 @@ Opptra's marketplace shows customers the final price at checkout. Brands and pla
 | 4. PDF cart upload + cart adapter registry (moved here from step 5); test PDFs generated from text, not binary fixtures | ✅ done |
 | 5. JSON cart upload: one adapter file + one registry entry, zero engine changes (the "third input mode"); label "CSV, PDF or JSON" | ✅ done |
 | 5b. UI pass: plain numbered sections, narrower tables, ✕ on cart items, example chips, total savings line, cards stack on narrow screens | ✅ done |
-| 6. README (no evaluation table: Tanmayee, Q8), deploy, smoke test on the live URL; Loom demo script given in chat only (Q7) | 🟡 README written; deploy + smoke test + live URL pending |
+| 6. README (no evaluation table: Tanmayee, Q8), deploy, smoke test on the live URL; Loom demo script given in chat only (Q7) | ✅ done: live at https://discount-engine-assignment-neon.vercel.app/, all 7 smoke checks passed on the live URL |
 | Stretch: XLSX, then DOCX (only if Tanmayee says so) | ⬜ |
 
 Update this table at the end of each step.
