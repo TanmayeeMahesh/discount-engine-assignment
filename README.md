@@ -6,6 +6,8 @@ A checkout pricing engine for a marketplace where brands and platforms run their
 For every item it picks the combination that saves the customer the most, applies a cart-level offer when the cart qualifies, and explains each price in one plain sentence.
 Rules come from a CSV or from a sentence typed in English; carts come from a CSV, PDF or JSON file.
 
+**Video demo:** https://drive.google.com/drive/folders/1Cp7_lXHAZ2C_GtiHRYUIj0KbQBLwZGBA?usp=sharing 
+
 ## Run locally
 
 1. `npm install`
