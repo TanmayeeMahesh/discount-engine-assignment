@@ -28,6 +28,7 @@ const S = {
   line: { display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.4rem 0', fontSize: 13, color: NAVY },
   offerLine: { display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.4rem 0', fontSize: 13, color: GREEN, fontWeight: 600 },
   totalLine: { display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '0.4rem', paddingTop: '0.6rem', borderTop: `2px solid ${NAVY}`, fontSize: 16, fontWeight: 700, color: NAVY },
+  savedTotal: { textAlign: 'right', fontSize: 13, color: GREEN, fontWeight: 700, marginTop: 4 },
   nudge: { marginTop: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: 4, background: '#fff4ec', color: '#a33d00', fontSize: 12 },
 }
 
@@ -57,8 +58,15 @@ function ItemRow({ item }) {
   )
 }
 
-function Totals({ cart }) {
+/** Everything the customer saves: item offers plus the cart offer, i.e. base prices minus what they pay. */
+function totalSaved(items, cart) {
+  const basePaise = items.reduce((sum, item) => sum + toPaise(item.basePrice), 0)
+  return (basePaise - toPaise(cart.finalTotal)) / 100
+}
+
+function Totals({ items, cart }) {
   const hasCartOffer = cart.cartOffers.length > 0
+  const saved = totalSaved(items, cart)
   return (
     <div style={{ marginTop: '0.5rem' }}>
       {hasCartOffer && (
@@ -77,6 +85,7 @@ function Totals({ cart }) {
         <span>{hasCartOffer ? 'Final cart total' : 'Cart total'}</span>
         <span>{rs(cart.finalTotal)}</span>
       </div>
+      {saved > 0 && <div style={S.savedTotal}>You save {rs(saved)} on this order</div>}
       {cart.nextCartOffer && (
         <div style={S.nudge}>
           You're {rs(cart.nextCartOffer.shortBy)} away from {cart.nextCartOffer.label} your cart.
@@ -90,7 +99,7 @@ export default function OrderSummary({ pricing }) {
   return (
     <div>
       {pricing.items.map((item) => <ItemRow key={item.itemId} item={item} />)}
-      <Totals cart={pricing.cart} />
+      <Totals items={pricing.items} cart={pricing.cart} />
     </div>
   )
 }

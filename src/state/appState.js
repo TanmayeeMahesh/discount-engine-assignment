@@ -81,6 +81,15 @@ export function appReducer(state, action) {
         lastChange: { at: action.at, reason: `Rule ${action.ruleId} removed` },
       }
     }
+    case 'itemRemoved': {
+      const item = state.cart.find((i) => i.itemId === action.itemId)
+      if (!item) return state
+      return {
+        ...state,
+        cart: state.cart.filter((i) => i.itemId !== action.itemId),
+        lastChange: { at: action.at, reason: `${item.product} removed from the cart` },
+      }
+    }
     default:
       return state
   }

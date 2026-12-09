@@ -1,6 +1,6 @@
 # Opptra Discount Engine
 
-**Live:** _URL added after the first Vercel deploy_
+**Live:** https://discount-engine-assignment-neon.vercel.app/
 
 A checkout pricing engine for a marketplace where brands and platforms run their own offers.
 For every item it picks the combination that saves the customer the most, applies a cart-level offer when the cart qualifies, and explains each price in one plain sentence.

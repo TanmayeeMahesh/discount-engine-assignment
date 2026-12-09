@@ -91,6 +91,18 @@ describe('appReducer', () => {
     expect(s.textRuleIds).toEqual([])
   })
 
+  it('removes a cart item and records it', () => {
+    let s = loadCart(initialState, [ITEM_1, ITEM_2])
+    s = appReducer(s, { type: 'itemRemoved', itemId: 'ITEM-01', at: T2 })
+    expect(s.cart).toEqual([ITEM_2])
+    expect(s.lastChange).toEqual({ at: T2, reason: 'Cushion Cover removed from the cart' })
+  })
+
+  it('removing an unknown item changes nothing', () => {
+    const s = loadCart(initialState, [ITEM_1])
+    expect(appReducer(s, { type: 'itemRemoved', itemId: 'ITEM-99', at: T2 })).toBe(s)
+  })
+
   it('removing an unknown rule changes nothing', () => {
     const s = loadRules(initialState, [RULE_A])
     expect(appReducer(s, { type: 'ruleRemoved', ruleId: 'RULE-99', at: T2 })).toBe(s)

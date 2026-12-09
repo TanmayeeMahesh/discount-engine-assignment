@@ -17,6 +17,14 @@ import {
 const NAVY = '#131A48'
 const ORANGE = '#FF5800'
 
+// The brief's examples, including the vague one, so a reviewer can try each in one click.
+const EXAMPLES = [
+  '20% off for Natura Casa brand, stackable with other offers',
+  'Rs.100 flat discount on all Flipkart items',
+  '10% off if cart value is more than Rs.5,000',
+  'Give a discount for big orders',
+]
+
 const S = {
   textarea: { width: '100%', boxSizing: 'border-box', minHeight: 56, padding: '0.6rem', border: '1px solid #CECECE', borderRadius: 4, fontFamily: 'Arial, sans-serif', fontSize: 13, color: NAVY, resize: 'vertical' },
   row: { display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' },
@@ -26,7 +34,9 @@ const S = {
   btnGhost: { background: '#fff', color: NAVY, border: '1px solid #CECECE', borderRadius: 4, padding: '0.5rem 1.2rem', fontSize: 12, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.04em', textTransform: 'uppercase' },
   problem: { background: '#fff4ec', border: '1px solid #f3c7a8', borderLeft: `3px solid ${ORANGE}`, borderRadius: 4, padding: '0.6rem 0.9rem', marginTop: '0.75rem', fontSize: 12, color: '#7a2e00' },
   card: { border: `1px solid ${NAVY}`, borderRadius: 6, padding: '0.9rem 1rem', marginTop: '0.75rem', background: '#fafbff' },
-  cardTitle: { fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em' },
+  cardTitle: { fontSize: 13, fontWeight: 700, color: NAVY },
+  cardId: { fontSize: 11, fontWeight: 400, color: '#888', marginLeft: 6 },
+  examples: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: '0.5rem' },
   summary: { fontSize: 15, fontWeight: 700, color: NAVY, marginTop: 4 },
   fields: { fontSize: 12, color: NAVY, marginTop: 6 },
   note: { fontSize: 12, color: NAVY, marginTop: 8 },
@@ -83,7 +93,7 @@ function ConfirmationCard({ review, rules, cart, knownNames, onConfirm, onDiscar
 
   return (
     <div style={S.card}>
-      <div style={S.cardTitle}>Confirm new rule · {ruleId}</div>
+      <div style={S.cardTitle}>Please check this rule before adding it<span style={S.cardId}>{ruleId}</span></div>
       {built.ok && <div style={S.summary}>{summariseRule(rule)}</div>}
       <div style={S.fields}>{describeRule(rule)}</div>
 
@@ -109,7 +119,7 @@ function ConfirmationCard({ review, rules, cart, knownNames, onConfirm, onDiscar
 
       <div style={S.row}>
         <button style={canConfirm ? S.btn : S.btnOff} disabled={!canConfirm} onClick={() => onConfirm(built.value)}>
-          Confirm
+          Add rule
         </button>
         <button style={S.btnGhost} onClick={onDiscard}>Discard</button>
       </div>
@@ -148,20 +158,32 @@ export default function RuleComposer({ rules, cart, onAdd }) {
     setText('')
   }
 
+  function fillExample(example) {
+    setText(example)
+    setProblem(null)
+    setReview(null)
+  }
+
   return (
     <div>
+      <div style={S.examples}>
+        <span style={S.hint}>Try an example:</span>
+        {EXAMPLES.map((example) => (
+          <button key={example} className="example-chip" onClick={() => fillExample(example)}>{example}</button>
+        ))}
+      </div>
       <textarea
         style={S.textarea}
         value={text}
         maxLength={TEXT_MAX}
         onChange={(e) => setText(e.target.value)}
-        placeholder='e.g. "20% off for Natura Casa brand, stackable with other offers"'
+        placeholder="e.g. 15% off all Amazon India items"
       />
       <div style={S.row}>
         <button style={canParse ? S.btn : S.btnOff} disabled={!canParse} onClick={handleParse}>
-          {loading ? 'Reading…' : 'Parse rule'}
+          {loading ? 'Reading…' : 'Preview rule'}
         </button>
-        <span style={S.hint}>{trimmed.length}/{TEXT_MAX} · nothing changes until you confirm</span>
+        <span style={S.hint}>{trimmed.length}/{TEXT_MAX} characters</span>
       </div>
       {problem && <div style={S.problem}>{problem}</div>}
       {review && (
