@@ -1,23 +1,21 @@
 /**
- * CsvUploader.jsx
+ * FileUploader.jsx
  *
- * Renders a file upload area for a single CSV file.
- * Calls onLoad(rawText) when a file is selected.
+ * Upload area for a single file. Hands the File itself to onFile, so each input
+ * adapter decides how to read it (text for CSV, bytes for PDF).
  */
 
 import { useRef } from 'react'
 
-export default function CsvUploader({ label, description, onLoad, hasData, fileName }) {
+export default function FileUploader({ label, description, accept, onFile, hasData, fileName, busyMessage }) {
   const inputRef = useRef(null)
+  const busy = Boolean(busyMessage)
 
   function handleFile(e) {
     const file = e.target.files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = (evt) => onLoad(evt.target.result, file.name)
-    reader.readAsText(file)
-    // Reset input so the same file can be re-uploaded
+    // Reset so the same file can be uploaded again.
     e.target.value = ''
+    if (file) onFile(file)
   }
 
   return (
@@ -27,24 +25,18 @@ export default function CsvUploader({ label, description, onLoad, hasData, fileN
         borderRadius: 6,
         padding: '1rem 1.2rem',
         background: hasData ? '#f0faf2' : '#fafafa',
-        cursor: 'pointer',
+        cursor: busy ? 'wait' : 'pointer',
         transition: 'border-color 0.15s',
       }}
-      onClick={() => inputRef.current?.click()}
+      onClick={() => !busy && inputRef.current?.click()}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".csv"
-        style={{ display: 'none' }}
-        onChange={handleFile}
-      />
+      <input ref={inputRef} type="file" accept={accept} style={{ display: 'none' }} onChange={handleFile} />
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
         <span style={{ fontSize: 20 }}>{hasData ? '✅' : '📄'}</span>
         <div>
           <div style={{ fontWeight: 700, fontSize: 13, color: '#131A48' }}>{label}</div>
           <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
-            {hasData ? fileName : description}
+            {busyMessage || (hasData ? fileName : description)}
           </div>
         </div>
         <div style={{ marginLeft: 'auto' }}>
@@ -57,7 +49,7 @@ export default function CsvUploader({ label, description, onLoad, hasData, fileN
               letterSpacing: '0.05em',
             }}
           >
-            {hasData ? 'Change' : 'Upload'}
+            {busy ? '' : hasData ? 'Change' : 'Upload'}
           </span>
         </div>
       </div>

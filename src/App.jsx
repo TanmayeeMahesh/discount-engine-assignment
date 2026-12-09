@@ -7,13 +7,14 @@
  * step: any change to rules or cart re-prices the cart immediately.
  */
 
-import { useMemo, useReducer } from 'react'
-import CsvUploader from './components/CsvUploader.jsx'
+import { useMemo, useReducer, useState } from 'react'
+import FileUploader from './components/FileUploader.jsx'
 import DataTable from './components/DataTable.jsx'
 import ErrorBanner from './components/ErrorBanner.jsx'
 import OrderSummary from './components/OrderSummary.jsx'
 import RuleComposer from './components/RuleComposer.jsx'
-import { parseRulesCSV, parseCartCSV } from './engine/csvParser.js'
+import { CART_ACCEPT, CART_FORMATS, readCartFile } from './adapters/index.js'
+import { parseRulesCSV } from './engine/csvParser.js'
 import { priceCart } from './engine/discountEngine.js'
 import { formatRupees, toPaise } from './engine/money.js'
 import { appReducer, initialState } from './state/appState.js'
@@ -103,16 +104,20 @@ function formatTime(date) {
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, initialState)
+  const [cartBusy, setCartBusy] = useState(null)
   const { rules, cart, lastChange } = state
 
   const pricing = useMemo(() => (cart.length > 0 ? priceCart(cart, rules) : null), [cart, rules])
 
-  function handleRulesLoad(csvText, fileName) {
-    dispatch({ type: 'rulesLoaded', ...parseRulesCSV(csvText), fileName, at: new Date() })
+  async function handleRulesFile(file) {
+    dispatch({ type: 'rulesLoaded', ...parseRulesCSV(await file.text()), fileName: file.name, at: new Date() })
   }
 
-  function handleCartLoad(csvText, fileName) {
-    dispatch({ type: 'cartLoaded', ...parseCartCSV(csvText), fileName, at: new Date() })
+  async function handleCartFile(file) {
+    setCartBusy(`Reading ${file.name}…`)
+    const result = await readCartFile(file)
+    setCartBusy(null)
+    dispatch({ type: 'cartLoaded', ...result, fileName: file.name, at: new Date() })
   }
 
   function handleRemoveRule(ruleId) {
@@ -134,10 +139,11 @@ export default function App() {
         <div style={S.grid2}>
           <div style={S.section}>
             <div style={S.sectionTitle}>Discount Rules</div>
-            <CsvUploader
-              label="rules.csv"
-              description="Upload your discount rules CSV"
-              onLoad={handleRulesLoad}
+            <FileUploader
+              label="Upload rules (CSV)"
+              description="Your discount rules file"
+              accept=".csv"
+              onFile={handleRulesFile}
               hasData={rules.length > 0}
               fileName={state.rulesSource}
             />
@@ -152,12 +158,14 @@ export default function App() {
 
           <div style={S.section}>
             <div style={S.sectionTitle}>Cart Items</div>
-            <CsvUploader
-              label="cart.csv"
-              description="Upload your cart CSV"
-              onLoad={handleCartLoad}
+            <FileUploader
+              label={`Upload cart (${CART_FORMATS})`}
+              description="Your cart file"
+              accept={CART_ACCEPT}
+              onFile={handleCartFile}
               hasData={cart.length > 0}
               fileName={state.cartSource}
+              busyMessage={cartBusy}
             />
             <UploadStatus upload={state.cartUpload} what="cart" hasPrevious={cart.length > 0} />
             {cart.length > 0 && (

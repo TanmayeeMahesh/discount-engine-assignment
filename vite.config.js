@@ -38,4 +38,7 @@ function parseRuleDevApi(env) {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), parseRuleDevApi(loadEnv(mode, process.cwd(), ''))],
+  // pdf.js uses modern syntax (e.g. top-level await) that older targets can't express.
+  build: { target: 'es2022' },
+  optimizeDeps: { esbuildOptions: { target: 'es2022' } },
 }))
