@@ -7,8 +7,14 @@ const sample = (name) => readFileSync(fileURLToPath(new URL(`../../../sample-dat
 
 describe('cart input registry', () => {
   it('lists the accepted formats for the uploader', () => {
-    expect(CART_ACCEPT).toBe('.csv,.pdf')
-    expect(CART_FORMATS).toBe('CSV or PDF')
+    expect(CART_ACCEPT).toBe('.csv,.pdf,.json')
+    expect(CART_FORMATS).toBe('CSV, PDF or JSON')
+  })
+
+  it('routes a JSON file to the JSON adapter', async () => {
+    const { data, errors } = await readCartFile(new File([sample('cart.json')], 'cart.json'))
+    expect(errors).toEqual([])
+    expect(data).toHaveLength(6)
   })
 
   it('routes a CSV to the CSV adapter, whatever the case of the extension', async () => {
@@ -19,7 +25,7 @@ describe('cart input registry', () => {
 
   it('rejects an unsupported format by name', async () => {
     const result = await readCartFile(new File(['x'], 'cart.xlsx'))
-    expect(result).toEqual({ data: [], errors: ["cart.xlsx isn't a supported cart file. Upload a .csv or .pdf file."] })
+    expect(result).toEqual({ data: [], errors: ["cart.xlsx isn't a supported cart file. Upload a .csv, .pdf or .json file."] })
   })
 
   it("enforces a reader's size limit before reading", async () => {

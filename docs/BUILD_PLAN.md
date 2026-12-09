@@ -38,9 +38,9 @@ Opptra's marketplace shows customers the final price at checkout. Brands and pla
 | 1. Engine: cart offers, integer paise, cap, stacking order, labels, strict CSV parsing (62 tests) | ✅ done |
 | 2. UI and state: automatic recalculation, timestamp, checkout-style summary, ✕ to remove a rule (Q1: yes), "Better than" line (Q6: yes) | ✅ done |
 | 3. Text rules: `/api/parse-rule` + confirmation card (Q2: one missing field asked on card; Q3: amazon = Amazon India, UAE later; Q4: Groq free tier, openai/gpt-oss-20b, no measurement script; env vars LLM_API_KEY / LLM_BASE_URL / LLM_MODEL replace OPENAI_API_KEY everywhere below) | ✅ built, awaiting Tanmayee's check |
-| 4. PDF cart upload + cart adapter registry (moved here from step 5); test PDFs generated from text, not binary fixtures | ✅ built, awaiting Tanmayee's check |
-| 5. JSON cart upload: one adapter file + one registry entry, zero engine changes (the "third input mode") | ⬜ next |
-| 6. README, DECISIONS.md, deploy, smoke test on the live URL | ⬜ |
+| 4. PDF cart upload + cart adapter registry (moved here from step 5); test PDFs generated from text, not binary fixtures | ✅ done |
+| 5. JSON cart upload: one adapter file + one registry entry, zero engine changes (the "third input mode"); label "CSV, PDF or JSON" | ✅ built, awaiting Tanmayee's check |
+| 6. README, DECISIONS.md, narrow-screen layout, deploy, smoke test on the live URL | ⬜ next |
 | Stretch: XLSX, then DOCX (only if Tanmayee says so) | ⬜ |
 
 Update this table at the end of each step.

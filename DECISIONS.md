@@ -85,3 +85,11 @@ The engine ignores case, punctuation and spacing ("NATURA-CASA" matches "Natura 
 - **Cart input registry (`src/adapters/index.js`).** Each cart format is one entry: a file extension and a reader that returns `{ data, errors }` through the shared `validateCartRow()`. The uploader's accepted file types and its label come from the registry. Adding a format means one adapter file plus one entry; `src/engine/` doesn't change.
 - **Test PDFs are generated from text** (`tests/pdf/makePdf.js`) instead of stored as binary files, so each test shows exactly what the PDF contains. `scripts/make-sample-pdfs.mjs` uses the same helper to create demo files.
 - **Build target ES2022** (Chrome 94+, Safari 15+, Firefox 93+), because pdf.js uses modern syntax that older targets can't express.
+
+## JSON cart upload: the third input mode
+
+- **Why JSON:** it's what an API or another internal system would send, and it answers the brief's question "Can someone add a third input mode without touching the discount calculator?" with working code rather than a claim.
+- **What it took:** one adapter file (`src/adapters/json.js`) and one registry entry. No file in `src/engine/` changed; `git diff --stat` on the Step 5 commit shows it.
+- **Accepted shapes:** a list of items or `{ "items": [...] }`; camelCase or snake_case keys; prices as numbers or text ("Rs.1,299"); `itemId` optional (ITEM-01, ITEM-02… by position). Limit 1 MB.
+- **Same policies as CSV and PDF:** each item goes through `validateCartRow()`; invalid items are skipped and reported by position ("Item 2: missing brand"), duplicate IDs are reported, and a file with no valid items keeps the current cart. Invalid JSON says why ("Not valid JSON: …").
+- **Not built: DOCX and XLSX.** Each needs a parsing library and table extraction for no extra evaluation value; the npm `xlsx` package is also stuck on a version with known vulnerabilities. Adding either later is the same two steps.

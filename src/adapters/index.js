@@ -13,6 +13,7 @@
 import { parseCartCSV } from '../engine/csvParser.js'
 import { readCartPdf, MAX_PDF_BYTES } from './pdf/readCartPdf.js'
 import { loadPdfjs } from './pdf/loadPdfjs.js'
+import { parseCartJSON, MAX_JSON_BYTES } from './json.js'
 
 const CART_READERS = [
   {
@@ -24,13 +25,17 @@ const CART_READERS = [
     maxBytes: MAX_PDF_BYTES,
     read: async (file) => readCartPdf(new Uint8Array(await file.arrayBuffer()), await loadPdfjs()),
   },
+  { extension: '.json', maxBytes: MAX_JSON_BYTES, read: async (file) => parseCartJSON(await file.text()) },
 ]
 
-/** For the file input's accept attribute, e.g. ".csv,.pdf". */
+/** ["a", "b", "c"] -> "a, b or c" */
+const listInWords = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`)
+
+/** For the file input's accept attribute, e.g. ".csv,.pdf,.json". */
 export const CART_ACCEPT = CART_READERS.map((r) => r.extension).join(',')
 
-/** "CSV or PDF", for labels. */
-export const CART_FORMATS = CART_READERS.map((r) => r.extension.slice(1).toUpperCase()).join(' or ')
+/** "CSV, PDF or JSON", for labels. */
+export const CART_FORMATS = listInWords(CART_READERS.map((r) => r.extension.slice(1).toUpperCase()))
 
 const extensionOf = (name) => {
   const dot = name.lastIndexOf('.')
@@ -41,7 +46,7 @@ const extensionOf = (name) => {
 export async function readCartFile(file, readers = CART_READERS) {
   const reader = readers.find((r) => r.extension === extensionOf(file.name))
   if (!reader) {
-    return { data: [], errors: [`${file.name} isn't a supported cart file. Upload a ${readers.map((r) => r.extension).join(' or ')} file.`] }
+    return { data: [], errors: [`${file.name} isn't a supported cart file. Upload a ${listInWords(readers.map((r) => r.extension))} file.`] }
   }
   if (reader.maxBytes && file.size > reader.maxBytes) {
     return { data: [], errors: [`${file.name} is larger than ${Math.round(reader.maxBytes / 1024 / 1024)} MB.`] }
