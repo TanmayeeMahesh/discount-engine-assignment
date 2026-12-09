@@ -50,6 +50,11 @@ The engine ignores case, punctuation and spacing ("NATURA-CASA" matches "Natura 
 - **A file with zero valid rows never replaces what's loaded.** The previous rules or cart stay active, and the errors are shown. A partial file loads its valid rows and says how many were skipped.
 - **"Updated 7:42:05 pm · Cart loaded from cart.csv"** sits above the order summary, so a reviewer can see that a change re-priced the cart and why. A failed upload doesn't change it, because prices didn't change.
 - **Removing a rule (✕).** Every active rule has a ✕ that removes it for the session and re-prices the cart. It is the undo for a text rule confirmed by mistake. Decided by Tanmayee (build plan Q1).
+- **Removing a cart item (✕)** (Tanmayee). Real checkouts let customers remove items, and it shows the cart threshold live: remove the Ceramic Vase and the total drops below Rs.4,000, the cart offer row disappears, and the "Rs.X away" hint appears.
+- **Rules come from CSV or typed text only** (Tanmayee). The brief asks for new cart formats, not rule formats; a rules PDF isn't a document anyone produces, and JSON carts already prove a third input mode.
+- **Plain labels over clever ones** (Tanmayee). Sections are numbered in the order you use them: 1. Discount rules, 2. Cart, 3. Add a rule by typing it, 4. Checkout preview. Each has one sentence saying what it's for. Tables were narrowed so nothing scrolls sideways, and the two input cards stack on narrow screens.
+- **"You save Rs.X on this order"** under the final total: the sum of base prices minus what the customer pays, so it covers item and cart offers together. Display only; the amounts come from the engine.
+- **The brief's four examples are one-click chips** above the text box, including the vague one, so a reviewer can try the natural-language path without typing.
 - **"Better than …" line.** When one offer beats another on an item, the order summary says so in grey, e.g. "Better than Natura Casa offer: Rs.150 off, which saves less". The engine already recorded the losing offer; this only displays it, so the customer isn't surprised that a brand offer they've seen wasn't used. Decided by Tanmayee (Q6).
 
 ## Text rules (natural language)
@@ -93,3 +98,9 @@ The engine ignores case, punctuation and spacing ("NATURA-CASA" matches "Natura 
 - **Accepted shapes:** a list of items or `{ "items": [...] }`; camelCase or snake_case keys; prices as numbers or text ("Rs.1,299"); `itemId` optional (ITEM-01, ITEM-02… by position). Limit 1 MB.
 - **Same policies as CSV and PDF:** each item goes through `validateCartRow()`; invalid items are skipped and reported by position ("Item 2: missing brand"), duplicate IDs are reported, and a file with no valid items keeps the current cart. Invalid JSON says why ("Not valid JSON: …").
 - **Not built: DOCX and XLSX.** Each needs a parsing library and table extraction for no extra evaluation value; the npm `xlsx` package is also stuck on a version with known vulnerabilities. Adding either later is the same two steps.
+
+## Deployment and documentation
+
+- **Vercel, with no `vercel.json`.** Vercel detects the Vite app and turns `api/parse-rule.js` into a serverless function by itself, so there is no config file to explain or keep in sync. Tests live in `tests/`, not `api/`, because Vercel would deploy every file in `api/` as a function.
+- **The key lives only in Vercel's environment variables** (`LLM_API_KEY`; `LLM_MODEL` and `LLM_BASE_URL` optional). It is never in the repo or the browser bundle.
+- **The README stays practical** (Tanmayee, Q8): what it does, how to run and try it, formats, architecture, differences from the brief and limitations. The answers to the evaluation questions are not in it.

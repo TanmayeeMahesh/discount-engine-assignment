@@ -37,10 +37,11 @@ Opptra's marketplace shows customers the final price at checkout. Brands and pla
 |---|---|
 | 1. Engine: cart offers, integer paise, cap, stacking order, labels, strict CSV parsing (62 tests) | ✅ done |
 | 2. UI and state: automatic recalculation, timestamp, checkout-style summary, ✕ to remove a rule (Q1: yes), "Better than" line (Q6: yes) | ✅ done |
-| 3. Text rules: `/api/parse-rule` + confirmation card (Q2: one missing field asked on card; Q3: amazon = Amazon India, UAE later; Q4: Groq free tier, openai/gpt-oss-20b, no measurement script; env vars LLM_API_KEY / LLM_BASE_URL / LLM_MODEL replace OPENAI_API_KEY everywhere below) | ✅ built, awaiting Tanmayee's check |
+| 3. Text rules: `/api/parse-rule` + confirmation card (Q2: one missing field asked on card; Q3: amazon = Amazon India, UAE later; Q4: Groq free tier, openai/gpt-oss-20b, no measurement script; env vars LLM_API_KEY / LLM_BASE_URL / LLM_MODEL replace OPENAI_API_KEY everywhere below) | ✅ done |
 | 4. PDF cart upload + cart adapter registry (moved here from step 5); test PDFs generated from text, not binary fixtures | ✅ done |
-| 5. JSON cart upload: one adapter file + one registry entry, zero engine changes (the "third input mode"); label "CSV, PDF or JSON" | ✅ built, awaiting Tanmayee's check |
-| 6. README, DECISIONS.md, narrow-screen layout, deploy, smoke test on the live URL | ⬜ next |
+| 5. JSON cart upload: one adapter file + one registry entry, zero engine changes (the "third input mode"); label "CSV, PDF or JSON" | ✅ done |
+| 5b. UI pass: plain numbered sections, narrower tables, ✕ on cart items, example chips, total savings line, cards stack on narrow screens | ✅ done |
+| 6. README (no evaluation table: Tanmayee, Q8), deploy, smoke test on the live URL; Loom demo script given in chat only (Q7) | 🟡 README written; deploy + smoke test + live URL pending |
 | Stretch: XLSX, then DOCX (only if Tanmayee says so) | ⬜ |
 
 Update this table at the end of each step.
@@ -240,7 +241,7 @@ Defaults are in brackets. Record each answer in DECISIONS.md.
 - **README:**
   - The live URL at the top.
   - What it does, in 3 lines.
-  - Run locally in 3 steps: `npm install` → create `.env` with `OPENAI_API_KEY=` → `npm run dev`.
+  - Run locally in 3 steps: `npm install` → create `.env` with `LLM_API_KEY=` → `npm run dev`.
   - Using the sample files.
   - A text architecture diagram.
   - Testing (`npm test`).
@@ -255,7 +256,7 @@ Defaults are in brackets. Record each answer in DECISIONS.md.
     - CSV names must match exactly apart from case and punctuation;
     - state lasts for the session only.
 - **DECISIONS.md:** add the entries for steps 2–5.
-- **Deploy:** `OPENAI_API_KEY` set in the Vercel project's environment variables.
+- **Deploy:** `LLM_API_KEY` set in the Vercel project's environment variables.
 - **Smoke test on the live URL:**
   - the brief's numbers;
   - the 4 brief text examples;
